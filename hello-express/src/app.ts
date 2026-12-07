@@ -5,6 +5,7 @@
 
 import express from "express";
 import eventsRouter from "./features/events/events.routes.ts";
+import authRouter from "./features/auth/auth.routes.ts";
 import { requestLoggerMiddleware } from "./middlewares/request-logger.ts";
 
 const app = express();
@@ -13,10 +14,11 @@ const app = express();
 app.use(express.json());
 // app.use(requestLoggerMiddleware);
 
-app.get("/", (_request, response) => {
-  response.status(200).json({ firstName: "John" });
-});
+// app.get("/", (_request, response) => {
+//   response.status(200).json({ firstName: "John" });
+// });
 
+app.use("/auth", authRouter);
 app.use("/events", eventsRouter);
 
 export default app;
