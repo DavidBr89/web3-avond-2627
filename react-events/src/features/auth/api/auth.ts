@@ -3,15 +3,24 @@ import type {
   LoginCredentials,
   RegisterCredentials,
 } from "../schemas/authSchema";
+import type { LoginResponse, RegisterResponse } from "../types/auth";
 
-export const loginRequest = (credentials: LoginCredentials) => {
-  return expressApi.post("/login", credentials);
+export const loginRequest = async (credentials: LoginCredentials) => {
+  const response = await expressApi.post<LoginResponse>(
+    "/auth/login",
+    credentials,
+  );
+  return response.data;
 };
 
-export const registerRequest = (credentials: RegisterCredentials) => {
-  return expressApi.post("/register", credentials);
+export const registerRequest = async (credentials: RegisterCredentials) => {
+  const response = await expressApi.post<RegisterResponse>(
+    "/auth/register",
+    credentials,
+  );
+  return response.data;
 };
 
 export const verifyRequest = () => {
-  return expressApi.get("/verify");
+  return expressApi.get("/auth/verify");
 };

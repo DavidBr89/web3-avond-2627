@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 // Importeren van PrismaClient vanuit gegenereerde output
+import { PrismaClient } from "../../generated/prisma/client.ts";
 
 const adapter = new PrismaMariaDb({
   host: process.env.DATABASE_HOST || "",

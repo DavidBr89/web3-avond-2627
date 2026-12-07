@@ -7,10 +7,8 @@ import {
   partialUpdate,
   getById,
 } from "./events.controllers.ts";
-import {
-  authMiddleware,
-  requestLoggerMiddleware,
-} from "../../middlewares/request-logger.ts";
+import { requestLoggerMiddleware } from "../../middlewares/request-logger.ts";
+import { authMiddleware } from "../../middlewares/auth-middleware.ts";
 
 const router = Router();
 

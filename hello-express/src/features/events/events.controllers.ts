@@ -8,21 +8,30 @@
 import type { RequestHandler } from "express";
 import type { ParamsDictionary } from "express-serve-static-core";
 // import EventsService from "./events.services.ts";
-import { findAll } from "./events.services.ts";
+import { findAll, createService, updateService } from "./events.services.ts";
 import type { TMEvent } from "./events.types.ts";
 
 interface EventIdParams {
   id: string;
 }
 
-export const getAll: RequestHandler<ParamsDictionary, TMEvent[]> = (
-  req,
-  res,
-) => {
-  //   const events = EventsService.findAll();
-  const events = findAll();
+interface ResponseError {
+  msg: string;
+}
 
-  res.json(events);
+export const getAll: RequestHandler<
+  ParamsDictionary,
+  TMEvent[] | ResponseError
+> = async (req, res) => {
+  //   const events = EventsService.findAll();
+
+  try {
+    const events = await findAll();
+
+    res.json(events);
+  } catch (error) {
+    res.status(500).json({ msg: "Er is iets fout gegaan!" });
+  }
 };
 
 export const getById: RequestHandler<EventIdParams> = (req, res) => {
@@ -31,17 +40,33 @@ export const getById: RequestHandler<EventIdParams> = (req, res) => {
 
 export const create: RequestHandler<
   ParamsDictionary,
-  TMEvent,
-  Omit<TMEvent, "id">
-> = (req, res) => {
-  const newEvent = req.body;
-
-  console.log(newEvent);
-
-  res.json({ ...newEvent, id: "12" });
+  TMEvent | ResponseError,
+  Omit<TMEvent, "id" | "startsAt">
+> = async (req, res) => {
+  try {
+    const newEvent = req.body;
+    const addedEvent = await createService(newEvent);
+    res.status(201).json(addedEvent);
+  } catch (error) {
+    res.status(500).json({ msg: "Er is iets fout gegaan bij het toevoegen." });
+  }
 };
 
-export const update: RequestHandler<EventIdParams> = (req, res) => {};
+export const update: RequestHandler<
+  EventIdParams,
+  TMEvent | ResponseError,
+  Omit<TMEvent, "id">
+> = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const eventData = req.body;
+
+    const updatedEvent = await updateService(eventData, Number(id));
+    res.status(200).json(updatedEvent);
+  } catch (error) {
+    res.status(500).json({ msg: "Er is iets fout gegaan bij het updaten" });
+  }
+};
 
 export const partialUpdate: RequestHandler<EventIdParams> = (req, res) => {};
 

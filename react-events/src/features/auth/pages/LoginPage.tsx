@@ -5,8 +5,13 @@ import {
   type LoginCredentials,
   type LoginSchema,
 } from "../schemas/authSchema";
+import { useAuth } from "../hooks/useAuth";
+import { useNavigate } from "react-router";
 
 const LoginPage = () => {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
   const { register, handleSubmit, formState } = useForm<
     LoginSchema,
     unknown,
@@ -20,10 +25,11 @@ const LoginPage = () => {
     mode: "onBlur",
   });
 
-  const onSubmit = (data: LoginCredentials) => {
+  const onSubmit = async (data: LoginCredentials) => {
     console.log(data);
-
     //    POST naar localhost:3000
+    await login.mutateAsync(data);
+    navigate("/events", { replace: true });
   };
 
   return (

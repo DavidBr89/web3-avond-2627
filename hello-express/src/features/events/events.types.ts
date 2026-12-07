@@ -1,6 +1,6 @@
 export interface TMEvent {
-  id: string;
-  name: string;
-  location: string;
+  id: number;
+  title: string;
   capacity: number;
+  startsAt: Date;
 }

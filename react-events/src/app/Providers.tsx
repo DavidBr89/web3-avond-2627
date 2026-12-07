@@ -9,6 +9,7 @@ import FavoritesPage from "../features/favorites/pages/FavoritesPage";
 import FavoritesProvider from "../features/favorites/context/FavoritesProvider";
 import LoginPage from "../features/auth/pages/LoginPage";
 import RegisterPage from "../features/auth/pages/RegisterPage";
+import AuthProvider from "../features/auth/context/AuthProvider";
 
 const queryClient = new QueryClient({});
 
@@ -63,7 +64,9 @@ const Providers = () => {
     // Stap 3: Uw app / component tree wrappen met uw provider
     <FavoritesProvider>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={browserRouter} />
+        <AuthProvider>
+          <RouterProvider router={browserRouter} />
+        </AuthProvider>
       </QueryClientProvider>
     </FavoritesProvider>
   );
