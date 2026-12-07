@@ -4,14 +4,14 @@ import type {
   RegisterCredentials,
 } from "../schemas/authSchema";
 
-export const loginRequest = async (credentials: LoginCredentials) => {
-  return await expressApi.post("/login", credentials);
+export const loginRequest = (credentials: LoginCredentials) => {
+  return expressApi.post("/login", credentials);
 };
 
-export const registerRequest = async (credentials: RegisterCredentials) => {
-  return await expressApi.post("/register", credentials);
+export const registerRequest = (credentials: RegisterCredentials) => {
+  return expressApi.post("/register", credentials);
 };
 
-export const verifyRequest = async () => {
-  return await expressApi.get("/verify");
+export const verifyRequest = () => {
+  return expressApi.get("/verify");
 };
