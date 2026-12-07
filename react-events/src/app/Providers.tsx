@@ -7,6 +7,8 @@ import RootLayout from "../shared/components/RootLayout";
 
 import FavoritesPage from "../features/favorites/pages/FavoritesPage";
 import FavoritesProvider from "../features/favorites/context/FavoritesProvider";
+import LoginPage from "../features/auth/pages/LoginPage";
+import RegisterPage from "../features/auth/pages/RegisterPage";
 
 const queryClient = new QueryClient({});
 
@@ -41,6 +43,14 @@ const browserRouter = createBrowserRouter([
         element: <FavoritesPage />,
       },
     ],
+  },
+  {
+    path: "login",
+    element: <LoginPage />,
+  },
+  {
+    path: "register",
+    element: <RegisterPage />,
   },
   {
     path: "*",
