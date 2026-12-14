@@ -72,7 +72,6 @@ try {
           title,
           startsAt,
           capacity,
-          availableSeats: soldOut ? 0 : capacity,
           registrations: soldOut ? { create: { userId: user.id } } : undefined,
         },
       });
