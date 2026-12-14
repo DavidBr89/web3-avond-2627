@@ -54,4 +54,16 @@ export const registerService = async (newUser: Omit<User, "role" | "id">) => {
   }
 };
 
-export const verifyService = () => {};
+export const verifyService = async (id: number) => {
+  return await prisma.user.findUnique({
+    where: {
+      id: id,
+    },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      role: true,
+    },
+  });
+};

@@ -21,6 +21,11 @@ export const registerRequest = async (credentials: RegisterCredentials) => {
   return response.data;
 };
 
-export const verifyRequest = () => {
-  return expressApi.get("/auth/verify");
+export const verifyRequest = async () => {
+  const response = await expressApi.get<LoginResponse>("/auth/verify");
+  return response.data;
+};
+
+export const logoutRequest = async () => {
+  return await expressApi.post("/auth/logout");
 };

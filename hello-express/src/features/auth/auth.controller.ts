@@ -1,5 +1,9 @@
 import type { RequestHandler } from "express";
-import { loginService, registerService } from "./auth.service.ts";
+import {
+  loginService,
+  registerService,
+  verifyService,
+} from "./auth.service.ts";
 import { createAccessToken } from "../../shared/lib/token.ts";
 
 export const loginController: RequestHandler = async (req, res) => {
@@ -11,8 +15,9 @@ export const loginController: RequestHandler = async (req, res) => {
 
     res
       .status(200)
-      .cookie("acces_token", token, {
+      .cookie("access_token", token, {
         httpOnly: true,
+        // secure: true, // Normaal enkel voor productie zodanig dat cookie enkel via HTTPS verstuurd wordt
         maxAge: 60 * 60 * 1000,
       })
       .json(user);
@@ -33,4 +38,23 @@ export const registerController: RequestHandler = async (req, res) => {
   }
 };
 
-export const verifyController: RequestHandler = (req, res) => {};
+export const verifyController: RequestHandler = async (req, res) => {
+  const auth = req.auth;
+
+  if (!auth) {
+    res.sendStatus(401);
+    return;
+  }
+
+  try {
+    const user = await verifyService(auth.userId);
+
+    res.json(user);
+  } catch (error) {
+    res.sendStatus(500);
+  }
+};
+
+export const logoutController: RequestHandler = async (req, res) => {
+  res.clearCookie("access_token").sendStatus(200);
+};

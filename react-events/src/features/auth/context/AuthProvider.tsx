@@ -1,21 +1,56 @@
-import { useState, type PropsWithChildren } from "react";
+import { type PropsWithChildren } from "react";
 import { AuthContext } from "./AuthContext";
-import { useMutation } from "@tanstack/react-query";
-import { loginRequest, registerRequest } from "../api/auth";
-import type { User } from "../types/auth";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  loginRequest,
+  logoutRequest,
+  registerRequest,
+  verifyRequest,
+} from "../api/auth";
 
 const AuthProvider = (props: PropsWithChildren) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const queryClient = useQueryClient();
 
   const login = useMutation({
     mutationFn: loginRequest,
+    onSuccess: (user) => {
+      queryClient.setQueryData(["verify"], user);
+    },
   });
 
-  const register = useMutation({ mutationFn: registerRequest });
+  const register = useMutation({
+    mutationFn: registerRequest,
+    onSuccess: (user) => {
+      queryClient.setQueryData(["verify"], user);
+    },
+  });
+
+  const logout = useMutation({
+    mutationFn: logoutRequest,
+    // onSuccess: () => {
+    //   queryClient.invalidateQueries({ queryKey: ["verify"] });
+    // },
+  });
+
+  const { data, isPending } = useQuery({
+    queryKey: ["verify"],
+    queryFn: verifyRequest,
+    retry: false,
+  });
+
+  const user = data ?? null;
+  const isLoggedIn = user === null ? false : true;
 
   return (
-    <AuthContext.Provider value={{ user, isLoggedIn, login, register }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isLoggedIn,
+        isPending,
+        login,
+        register,
+        logout,
+      }}>
       {props.children}
     </AuthContext.Provider>
   );
