@@ -1,68 +1,75 @@
-import { hashPassword, verifyPassword } from "../../shared/lib/password.ts";
+import {
+  dummyPasswordHash,
+  hashPassword,
+  verifyPassword,
+} from "../../shared/lib/password.ts";
 import { prisma } from "../../shared/lib/prisma.ts";
-import type { User, UserCredential } from "./auth.types.ts";
+import { createAccessToken } from "../../shared/lib/token.ts";
+import type { LoginInput, RegisterInput } from "./auth.schema.ts";
 
-export const loginService = async (credentials: UserCredential) => {
-  try {
-    const foundUser = await prisma.user.findUnique({
-      where: {
-        email: credentials.email,
-      },
-    });
+export const login = async (data: LoginInput) => {
+  const user = await prisma.user.findUnique({
+    where: {
+      email: data.email,
+    },
+  });
 
-    if (foundUser) {
-      // Wachtwoord vergelijken
-      const result = await verifyPassword(
-        foundUser.password,
-        credentials.password,
-      );
-
-      if (result) {
-        // Ingelogd
-
-        return {
-          email: foundUser.email,
-          id: foundUser.id,
-          name: foundUser.name,
-          role: foundUser.role,
-        };
-      } else {
-        throw new Error("Wachtwoorden komen niet overeen");
-      }
-    } else {
-      throw new Error("Gebruiker bestaat niet!");
-    }
-  } catch (error) {
-    throw new Error("Er is iets misgegaan bij het inloggen.");
+  if (!user) {
+    // Toch een hash controleren, zodat een onbekend e-mailadres even lang duurt
+    // als een fout wachtwoord (anders verraadt de responstijd welke e-mails bestaan).
+    await verifyPassword(dummyPasswordHash, data.password);
+    return null;
   }
+
+  const isValid = await verifyPassword(user.password, data.password);
+
+  if (!isValid) {
+    return null;
+  }
+
+  const token = await createAccessToken({ userId: user.id, role: user.role });
+
+  return {
+    token,
+    user: {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    },
+  };
 };
 
-export const registerService = async (newUser: Omit<User, "role" | "id">) => {
-  try {
-    const hashedPassword = await hashPassword(newUser.password);
+export const register = async (data: RegisterInput) => {
+  const hashedPassword = await hashPassword(data.password);
 
-    return prisma.user.create({
-      data: { ...newUser, password: hashedPassword },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-      },
-    });
-  } catch (error) {
-    throw new Error("Fout met de hash");
-  }
+  const user = await prisma.user.create({
+    data: {
+      email: data.email,
+      password: hashedPassword,
+    },
+    select: {
+      id: true,
+      email: true,
+      role: true,
+    },
+  });
+
+  const token = await createAccessToken({ userId: user.id, role: user.role });
+
+  return {
+    token,
+    user,
+  };
 };
 
-export const verifyService = async (id: number) => {
-  return await prisma.user.findUnique({
+export const getUserById = async (id: number) => {
+  return prisma.user.findUnique({
     where: {
       id: id,
     },
     select: {
       id: true,
       email: true,
-      name: true,
       role: true,
     },
   });

@@ -5,7 +5,7 @@ export const useAuth = () => {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error("AuthProvider not around your app");
+    throw new Error("AuthProvider not wrapped around your app");
   }
 
   return context;

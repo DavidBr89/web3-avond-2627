@@ -1,9 +1,5 @@
 {
   "name": "hello-express",
-  "version": "1.0.0",
-  "main": "index.js",
-  "license": "MIT",
-  "type": "module",
   "dependencies": {
     "@prisma/adapter-mariadb": "7",
     "@prisma/client": "7",
@@ -13,14 +9,16 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
-    "helmet": "^8.3.0",
-    "jose": "^6.3.0"
+    "helmet": "^9.0.0",
+    "jose": "^6.3.1",
+    "zod": "^4.6.7"
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
+    "build": "prisma generate && tsc",
     "start": "node dist/server.js"
   },
+  "type": "module",
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",

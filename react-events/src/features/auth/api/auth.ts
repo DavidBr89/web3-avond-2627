@@ -1,29 +1,29 @@
+import { isAxiosError } from "axios";
 import { expressApi } from "../../../shared/api/expressApi";
 import type {
   LoginCredentials,
   RegisterCredentials,
 } from "../schemas/authSchema";
-import type { LoginResponse, RegisterResponse } from "../types/auth";
+import type { UserResponse } from "../types/auth";
 
 export const loginRequest = async (credentials: LoginCredentials) => {
-  const response = await expressApi.post<LoginResponse>(
-    "/auth/login",
-    credentials,
-  );
-  return response.data;
+  return await expressApi.post<UserResponse>("/auth/login", credentials);
 };
 
 export const registerRequest = async (credentials: RegisterCredentials) => {
-  const response = await expressApi.post<RegisterResponse>(
-    "/auth/register",
-    credentials,
-  );
-  return response.data;
+  return await expressApi.post<UserResponse>("/auth/register", credentials);
 };
 
 export const verifyRequest = async () => {
-  const response = await expressApi.get<LoginResponse>("/auth/verify");
-  return response.data;
+  try {
+    const { data } = await expressApi.get<UserResponse>("/auth/verify");
+    return data;
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.status === 401) {
+      return null;
+    }
+    throw error;
+  }
 };
 
 export const logoutRequest = async () => {

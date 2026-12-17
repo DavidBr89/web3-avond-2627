@@ -5,6 +5,8 @@ import {
   type RegisterCredentials,
   type RegisterSchema,
 } from "../schemas/authSchema";
+import { useAuth } from "../hooks/useAuth";
+import { useNavigate } from "react-router";
 
 const RegisterPage = () => {
   const { register, handleSubmit, formState } = useForm<
@@ -21,10 +23,15 @@ const RegisterPage = () => {
     mode: "onBlur",
   });
 
-  const onSubmit = (data: RegisterCredentials) => {
-    console.log(data);
+  const { registerMutation } = useAuth();
+  const navigate = useNavigate();
 
-    //    POST naar localhost:3000
+  const onSubmit = (data: RegisterCredentials) => {
+    registerMutation.mutate(data, {
+      onSuccess: () => {
+        navigate("/events", { replace: true });
+      },
+    });
   };
 
   return (

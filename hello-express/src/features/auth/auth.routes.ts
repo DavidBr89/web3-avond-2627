@@ -1,19 +1,44 @@
 import { Router } from "express";
-import {
-  loginController,
-  registerController,
-  verifyController,
-  logoutController,
-} from "./auth.controller.ts";
-import { validateBody } from "../../middlewares/validation.middleware.ts";
+import { rateLimit } from "express-rate-limit";
+import * as AuthController from "./auth.controller.ts";
+import { authMiddleware } from "../../shared/middlewares/auth.middleware.ts";
+import { validateBody } from "../../shared/middlewares/validation.middleware.ts";
 import { loginSchema, registerSchema } from "./auth.schema.ts";
-import { authMiddleware } from "../../middlewares/auth-middleware.ts";
 
 const router = Router();
 
-router.post("/login", validateBody(loginSchema), loginController);
-router.post("/register", validateBody(registerSchema), registerController);
-router.get("/verify", authMiddleware, verifyController);
-router.post("/logout", logoutController);
+// Max. 10 pogingen per kwartier per IP-adres, tegen brute force op wachtwoorden.
+// Enkel op login en register: /verify wordt bij elke paginalading opgeroepen.
+// Geslaagde requests (status < 400) tellen niet mee: enkel foute pogingen.
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { msg: "Too many attempts, try again later" },
+});
+
+// Login route
+router.post(
+  "/login",
+  authLimiter,
+  validateBody(loginSchema),
+  AuthController.login,
+);
+
+// Register route
+router.post(
+  "/register",
+  authLimiter,
+  validateBody(registerSchema),
+  AuthController.register,
+);
+
+// Verify route
+router.get("/verify", authMiddleware, AuthController.verify);
+
+// Logout route
+router.post("/logout", AuthController.logout);
 
 export default router;

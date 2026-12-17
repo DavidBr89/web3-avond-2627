@@ -1,6 +1,6 @@
 // src/lib/auth-token.ts
 import "dotenv/config";
-import { SignJWT } from "jose";
+import { jwtVerify, SignJWT } from "jose";
 
 export type AuthUser = {
   userId: number;
@@ -18,7 +18,7 @@ if (jwtKey.byteLength < 32) {
 }
 
 export const issuer = "events-api";
-export const audience = "event-web";
+export const audience = "events-web";
 
 export const createAccessToken = async (user: AuthUser): Promise<string> => {
   return new SignJWT({ role: user.role })
@@ -29,4 +29,26 @@ export const createAccessToken = async (user: AuthUser): Promise<string> => {
     .setIssuedAt()
     .setExpirationTime("1h")
     .sign(jwtKey);
+};
+
+export const verifyAccessToken = async (token: string): Promise<AuthUser> => {
+  const { payload } = await jwtVerify(token, jwtKey, {
+    issuer,
+    audience,
+    algorithms: ["HS256"],
+    requiredClaims: ["sub", "exp"],
+  });
+
+  const userId = Number(payload.sub);
+  const role = payload.role;
+
+  if (!Number.isSafeInteger(userId) || userId <= 0) {
+    throw new Error("Invalid user ID");
+  }
+
+  if (role !== "USER" && role !== "ADMIN") {
+    throw new Error("Invalid role");
+  }
+
+  return { userId, role };
 };

@@ -1,55 +1,25 @@
 import { type PropsWithChildren } from "react";
 import { AuthContext } from "./AuthContext";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  loginRequest,
-  logoutRequest,
-  registerRequest,
-  verifyRequest,
-} from "../api/auth";
+import { useVerifyRequest } from "../hooks/useVerifyRequest";
+import { useLoginMutation } from "../hooks/useLoginMutation";
+import { useRegisterMutation } from "../hooks/useRegisterMutation";
+import { useLogoutMutation } from "../hooks/useLogoutMutation";
 
 const AuthProvider = (props: PropsWithChildren) => {
-  const queryClient = useQueryClient();
-
-  const login = useMutation({
-    mutationFn: loginRequest,
-    onSuccess: (user) => {
-      queryClient.setQueryData(["verify"], user);
-    },
-  });
-
-  const register = useMutation({
-    mutationFn: registerRequest,
-    onSuccess: (user) => {
-      queryClient.setQueryData(["verify"], user);
-    },
-  });
-
-  const logout = useMutation({
-    mutationFn: logoutRequest,
-    // onSuccess: () => {
-    //   queryClient.invalidateQueries({ queryKey: ["verify"] });
-    // },
-  });
-
-  const { data, isPending } = useQuery({
-    queryKey: ["verify"],
-    queryFn: verifyRequest,
-    retry: false,
-  });
-
-  const user = data ?? null;
-  const isLoggedIn = user === null ? false : true;
+  const { data, isPending, isError } = useVerifyRequest();
+  const loginMutation = useLoginMutation();
+  const registerMutation = useRegisterMutation();
+  const logoutMutation = useLogoutMutation();
 
   return (
     <AuthContext.Provider
       value={{
-        user,
-        isLoggedIn,
+        user: data,
         isPending,
-        login,
-        register,
-        logout,
+        isError,
+        loginMutation,
+        registerMutation,
+        logoutMutation,
       }}>
       {props.children}
     </AuthContext.Provider>

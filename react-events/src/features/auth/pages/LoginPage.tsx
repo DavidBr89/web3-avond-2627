@@ -5,13 +5,10 @@ import {
   type LoginCredentials,
   type LoginSchema,
 } from "../schemas/authSchema";
-import { useAuth } from "../hooks/useAuth";
 import { useNavigate } from "react-router";
+import { useAuth } from "../hooks/useAuth";
 
 const LoginPage = () => {
-  const { login } = useAuth();
-  const navigate = useNavigate();
-
   const { register, handleSubmit, formState } = useForm<
     LoginSchema,
     unknown,
@@ -25,11 +22,14 @@ const LoginPage = () => {
     mode: "onBlur",
   });
 
-  const onSubmit = async (data: LoginCredentials) => {
-    console.log(data);
-    //    POST naar localhost:3000
-    await login.mutateAsync(data);
-    navigate("/events", { replace: true });
+  const navigate = useNavigate();
+
+  const { loginMutation } = useAuth();
+
+  const onSubmit = (data: LoginCredentials) => {
+    loginMutation.mutate(data, {
+      onSuccess: () => navigate("/events", { replace: true }),
+    });
   };
 
   return (

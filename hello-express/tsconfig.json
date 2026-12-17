@@ -12,10 +12,9 @@
     // For nodejs:
     "lib": ["esnext"],
     "types": ["node"],
+    // and npm install -D @types/node
 
     "rewriteRelativeImportExtensions": true,
-
-    // and npm install -D @types/node
 
     // Other Outputs
     "sourceMap": true,

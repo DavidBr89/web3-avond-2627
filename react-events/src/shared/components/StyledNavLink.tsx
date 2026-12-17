@@ -1,10 +1,18 @@
-import React from "react";
-import { NavLink } from "react-router";
+import { NavLink, type NavLinkProps } from "react-router";
+import { cn } from "../lib/cn";
 
-// TODO: props.children, type NavLinkProps
-
-const StyledNavLink = (props) => {
-  return <NavLink></NavLink>;
+const StyledNavLink = ({ className, ...props }: NavLinkProps) => {
+  return (
+    <NavLink
+      {...props}
+      className={(state) =>
+        cn(
+          state.isActive ? "underline underline-offset-4" : "text-gray-500",
+          typeof className === "function" ? className(state) : className,
+        )
+      }
+    />
+  );
 };
 
 export default StyledNavLink;

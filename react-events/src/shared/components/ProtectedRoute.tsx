@@ -3,14 +3,14 @@ import { Navigate } from "react-router";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 
 const ProtectedRoute = (props: PropsWithChildren) => {
-  const { isLoggedIn, isPending } = useAuth();
+  const { user, isPending, isError } = useAuth();
 
   if (isPending) {
-    return <p>Loading.....</p>;
+    return <p>Laden....</p>;
   }
 
-  if (!isLoggedIn) {
-    return <Navigate to="/login" />;
+  if (isError || !user) {
+    return <Navigate to="/login" replace={true} />;
   }
 
   return props.children;

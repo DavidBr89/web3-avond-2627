@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from "react-router";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 
 const Header = () => {
-  const { logout, user } = useAuth();
+  const { logoutMutation, user } = useAuth();
 
   const navigate = useNavigate();
 
@@ -39,13 +39,13 @@ const Header = () => {
           Contacteer ons
         </NavLink>
       </div>
-      {user !== null && (
+      {user && (
         <div>
           <p>{user.role}</p>
           <button
             onClick={async () => {
-              await logout.mutateAsync();
-              navigate("/login");
+              await logoutMutation.mutateAsync();
+              navigate("/login", { replace: true });
             }}>
             Uitloggen
           </button>

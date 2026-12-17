@@ -1,19 +1,16 @@
 import { createContext } from "react";
-import type { LoginResponse, RegisterResponse } from "../types/auth";
-import type { UseMutationResult } from "@tanstack/react-query";
-import type {
-  LoginCredentials,
-  RegisterCredentials,
-} from "../schemas/authSchema";
-import type { AxiosResponse } from "axios";
+import type { UserResponse } from "../types/auth";
+import type { useLoginMutation } from "../hooks/useLoginMutation";
+import type { useLogoutMutation } from "../hooks/useLogoutMutation";
+import type { useRegisterMutation } from "../hooks/useRegisterMutation";
 
 interface AuthContext {
-  user: LoginResponse | null;
-  isLoggedIn: boolean;
+  user: UserResponse | null | undefined;
   isPending: boolean;
-  login: UseMutationResult<LoginResponse, Error, LoginCredentials>;
-  register: UseMutationResult<RegisterResponse, Error, RegisterCredentials>;
-  logout: UseMutationResult<AxiosResponse, Error, void, unknown>;
+  isError: boolean;
+  loginMutation: ReturnType<typeof useLoginMutation>;
+  registerMutation: ReturnType<typeof useRegisterMutation>;
+  logoutMutation: ReturnType<typeof useLogoutMutation>;
 }
 
 export const AuthContext = createContext<AuthContext | null>(null);
